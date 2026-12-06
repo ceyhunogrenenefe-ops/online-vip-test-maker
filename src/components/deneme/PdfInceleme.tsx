@@ -124,7 +124,7 @@ export function PdfInceleme({
       pdfId: pdf.id,
       formatId: pdf.formatId,
       test: testAd,
-      ders: numaradanDers(test, numara),
+      ders: pdf.tekDers ?? numaradanDers(test, numara),
       numara,
       dogru: null,
       sayfa,
@@ -337,7 +337,7 @@ export function PdfInceleme({
                       onChange={(e) => {
                         const n = Number(e.target.value) || null;
                         const t = testler.find((x) => x.ad === seciliSoru.test)!;
-                        void alanAlt(seciliSoru, { numara: n, ders: numaradanDers(t, n) });
+                        void alanAlt(seciliSoru, { numara: n, ders: pdf.tekDers ?? numaradanDers(t, n) });
                       }}
                     />
                   </label>

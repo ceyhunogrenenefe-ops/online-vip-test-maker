@@ -15,6 +15,8 @@ export type HavuzPdf = {
   formatId: string;
   /** Tek ders PDF'iyse formatın test sırası; deneme PDF'iyse null. */
   tekTest: number | null;
+  /** Çok dersli testin tek dersi (Fen › Fizik); tüm sorular bu derse yazılır. */
+  tekDers?: string | null;
   sayfaSayisi: number;
   /** Her sayfanın punto boyutu ve görsel ölçeği. */
   sayfalar: { genislik: number; yukseklik: number; olcek: number; ocr: boolean }[];

@@ -4,8 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { DenemeKur } from "@/components/deneme/DenemeKur";
 import { PdfHavuzu } from "@/components/deneme/PdfHavuzu";
 import { YayinSonuclari } from "@/components/deneme/YayinSonuclari";
+import { dersGecisi } from "@/lib/deneme/gecis";
 import {
   denemeleriOku,
+  denemeleriYaz,
+  sorulariYaz,
   gruplariOku,
   pdfleriOku,
   sorulariOku,
@@ -34,12 +37,14 @@ export function DenemeStudyo() {
   const [hazir, setHazir] = useState(false);
 
   const yenile = useCallback(async () => {
-    const [pdfler, sorular, gruplar, denemeler] = await Promise.all([
+    const [pdfler, hamSorular, gruplar, hamDenemeler] = await Promise.all([
       pdfleriOku(),
       sorulariOku(),
       gruplariOku(),
       denemeleriOku(),
     ]);
+    const { sorular, denemeler, degisti } = dersGecisi(hamSorular, hamDenemeler);
+    if (degisti) await Promise.all([sorulariYaz(sorular), denemeleriYaz(denemeler)]);
     setVeri({ pdfler, sorular, gruplar, denemeler });
     setHazir(true);
   }, []);
