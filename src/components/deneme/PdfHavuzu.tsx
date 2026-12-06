@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { HavuzVeri } from "@/components/deneme/DenemeStudyo";
 import { PdfInceleme } from "@/components/deneme/PdfInceleme";
-import { FORMATLAR, formatBul, tumTestler } from "@/lib/deneme/format";
+import { FORMATLAR, dersSecenekleri, formatBul, tumTestler } from "@/lib/deneme/format";
 import { pdfSil, type HavuzPdf } from "@/lib/deneme/havuz";
 import { pdfIceAktar } from "@/lib/deneme/ice-aktar";
 import { ocrKapat } from "@/lib/deneme/sayfa-oku";
@@ -16,7 +16,7 @@ export function PdfHavuzu({ veri, yenile }: { veri: HavuzVeri; yenile: () => Pro
   const [sira, setSira] = useState<Sira[]>([]);
   const [calisiyor, setCalisiyor] = useState(false);
   const [acik, setAcik] = useState<HavuzPdf | null>(null);
-  const testler = tumTestler(formatBul(formatId));
+  const secenekler = dersSecenekleri(formatBul(formatId));
 
   const ozet = useMemo(() => {
     const m = new Map<string, { soru: number; cevapli: number }>();
@@ -32,14 +32,16 @@ export function PdfHavuzu({ veri, yenile }: { veri: HavuzVeri; yenile: () => Pro
   const yukle = async (dosyalar: File[]) => {
     const pdfler = dosyalar.filter((f) => f.name.toLowerCase().endsWith(".pdf") || f.type === "application/pdf");
     if (!pdfler.length) return;
-    const tekTest = tur === "deneme" ? null : Number(tur);
+    const secenek = tur === "deneme" ? null : secenekler[Number(tur)];
+    const tekTest = secenek ? secenek.testIndex : null;
+    const tekDers = secenek?.ders ?? null;
     setSira(pdfler.map((f) => ({ ad: f.name, durum: "bekliyor", mesaj: "" })));
     setCalisiyor(true);
     for (let i = 0; i < pdfler.length; i++) {
       const guncelle = (p: Partial<Sira>) => setSira((v) => v.map((x, j) => (j === i ? { ...x, ...p } : x)));
       guncelle({ durum: "isleniyor", mesaj: "Açılıyor" });
       try {
-        const r = await pdfIceAktar(pdfler[i], formatId, tekTest, (mesaj) => guncelle({ mesaj }));
+        const r = await pdfIceAktar(pdfler[i], formatId, tekTest, (mesaj) => guncelle({ mesaj }), tekDers);
         guncelle({
           durum: "bitti",
           mesaj: `${r.soru} soru kesildi, ${r.cevapli} cevap anahtardan okundu${r.ocrSayfa ? ` · ${r.ocrSayfa} sayfa OCR` : ""}`,
@@ -88,11 +90,13 @@ export function PdfHavuzu({ veri, yenile }: { veri: HavuzVeri; yenile: () => Pro
             <span className="font-semibold">PDF’in içeriği</span>
             <select className="mt-1 w-full rounded border px-2 py-2" value={tur} onChange={(e) => setTur(e.target.value)}>
               <option value="deneme">Deneme (tüm dersler, başlıklara göre)</option>
-              {testler.map((t, i) => (
-                <option key={t.ad} value={i}>
-                  Tek ders: {t.ad}
-                </option>
-              ))}
+              <optgroup label="Tek ders">
+                {secenekler.map((s, i) => (
+                  <option key={s.ad} value={i}>
+                    {s.ad}
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </label>
           <label
@@ -157,7 +161,7 @@ export function PdfHavuzu({ veri, yenile }: { veri: HavuzVeri; yenile: () => Pro
                   <tr key={p.id} className="border-b">
                     <td className="py-2 font-medium">{p.ad}</td>
                     <td className="py-2 text-slate-600">
-                      {f.ad} · {p.tekTest == null ? "Deneme" : tumTestler(f)[p.tekTest]?.ad}
+                      {f.ad} · {p.tekTest == null ? "Deneme" : (p.tekDers ?? tumTestler(f)[p.tekTest]?.ad)}
                     </td>
                     <td className="py-2">{o.soru}</td>
                     <td className={`py-2 ${o.cevapli < o.soru ? "font-semibold text-amber-700" : "text-green-700"}`}>

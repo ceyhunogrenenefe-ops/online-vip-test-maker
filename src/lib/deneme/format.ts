@@ -78,7 +78,10 @@ function tytTipi(id: string, ad: string): SinavFormati {
             { ad: "Felsefe", adet: 5 },
             { ad: "Din Kültürü", adet: 5 },
           ]),
-          tek("Temel Matematik", 40, MAT),
+          t("Temel Matematik", MAT, [
+            { ad: "Matematik", adet: 30 },
+            { ad: "Geometri", adet: 10 },
+          ]),
           t("Fen Bilimleri", FEN, [
             { ad: "Fizik", adet: 7 },
             { ad: "Kimya", adet: 7 },
@@ -126,7 +129,10 @@ export const FORMATLAR: SinavFormati[] = [
             { ad: "Felsefe Grubu", adet: 12 },
             { ad: "Din Kültürü", adet: 6 },
           ]),
-          tek("Matematik", 40, ["matematik"]),
+          t("Matematik", ["matematik"], [
+            { ad: "Matematik", adet: 30 },
+            { ad: "Geometri", adet: 10 },
+          ]),
           t("Fen Bilimleri", ["fen bilimleri", "fen"], [
             { ad: "Fizik", adet: 14 },
             { ad: "Kimya", adet: 13 },
@@ -148,6 +154,31 @@ export function tumTestler(f: SinavFormati): FormatTest[] {
 
 export function testAdet(test: FormatTest): number {
   return test.dersler.reduce((t, d) => t + d.adet, 0);
+}
+
+export type DersSecenek = { testIndex: number; ders: string | null; ad: string };
+
+/**
+ * PDF yüklerken "içerik" seçenekleri: her ders ayrı (Fizik, Kimya, Geometri…),
+ * çok dersli testlerde ayrıca testin tamamı (Fen Bilimleri: Fizik + Kimya + Biyoloji).
+ */
+export function dersSecenekleri(f: SinavFormati): DersSecenek[] {
+  const out: DersSecenek[] = [];
+  const goruldu = new Set<string>();
+  tumTestler(f).forEach((t, i) => {
+    if (t.dersler.length === 1) {
+      out.push({ testIndex: i, ders: null, ad: t.ad });
+      return;
+    }
+    for (const d of t.dersler) {
+      // AYT'de "Matematik" testinin "Matematik" dersi gibi aynı adlar bir kez görünsün.
+      const ad = goruldu.has(d.ad) ? `${d.ad} (${t.ad})` : d.ad;
+      goruldu.add(d.ad);
+      out.push({ testIndex: i, ders: d.ad, ad });
+    }
+    out.push({ testIndex: i, ders: null, ad: `${t.ad} tamamı (${t.dersler.map((d) => d.ad).join(" + ")})` });
+  });
+  return out;
 }
 
 /** Test içindeki numaradan alt dersi bulur (TYT Sosyal 7 → Coğrafya). */

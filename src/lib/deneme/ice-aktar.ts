@@ -26,7 +26,8 @@ export async function pdfIceAktar(
   dosya: File,
   formatId: string,
   tekTest: number | null,
-  ilerleme: (mesaj: string) => void
+  ilerleme: (mesaj: string) => void,
+  tekDers: string | null = null
 ): Promise<IceAktarSonuc> {
   const format = formatBul(formatId);
   const testler = tumTestler(format);
@@ -57,7 +58,7 @@ export async function pdfIceAktar(
       pdfId,
       formatId,
       test: test.ad,
-      ders: numaradanDers(test, b.numara),
+      ders: tekDers ?? numaradanDers(test, b.numara),
       numara: b.numara,
       dogru: anahtar.get(`${b.testIndex}:${b.numara}`) ?? null,
       sayfa: b.sayfa,
@@ -88,6 +89,7 @@ export async function pdfIceAktar(
     ad: dosya.name.replace(/\.pdf$/i, ""),
     formatId,
     tekTest,
+    tekDers,
     sayfaSayisi: sayfalar.length,
     sayfalar: sayfalar.map((s) => ({ genislik: s.genislik, yukseklik: s.yukseklik, olcek: s.olcek, ocr: s.ocr })),
     yukleme: simdi,
