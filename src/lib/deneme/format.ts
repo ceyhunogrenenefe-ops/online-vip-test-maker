@@ -90,6 +90,49 @@ function tytTipi(id: string, ad: string): SinavFormati {
   };
 }
 
+/**
+ * 9–12. sınıf okul denemesi: her ders ayrı test. Sözel ve sayısal iki oturum.
+ * Ders adları PDF başlıklarında tanınsın diye birkaç yazımıyla verilir.
+ */
+function lise(id: string, ad: string): SinavFormati {
+  return {
+    id,
+    ad,
+    sikSayisi: 5,
+    ceza: 1 / 4,
+    oturumlar: [
+      {
+        ad: "Sözel Bölüm",
+        sureDakika: 75,
+        testler: [
+          tek("Türkçe", 15, TURKCE),
+          tek("Türk Dili ve Edebiyatı", 15, [
+            "edebiyat",
+            "turk dili ve edebiyati",
+            "turk dili edebiyati",
+            "turk edebiyati",
+            "dil ve anlatim",
+          ]),
+          tek("Tarih", 10, ["tarih", "inkilap tarihi", "tc inkilap tarihi", "ataturkculuk"]),
+          tek("Coğrafya", 10, ["cografya"]),
+          tek("Felsefe", 10, ["felsefe", "felsefe grubu", "mantik", "psikoloji", "sosyoloji"]),
+        ],
+      },
+      {
+        ad: "Sayısal Bölüm",
+        sureDakika: 75,
+        testler: [
+          tek("Matematik", 15, ["matematik"]),
+          tek("Geometri", 10, ["geometri"]),
+          tek("Fizik", 10, ["fizik"]),
+          tek("Kimya", 10, ["kimya"]),
+          tek("Biyoloji", 10, ["biyoloji"]),
+        ],
+      },
+    ],
+  };
+}
+
 const SOSYAL_BILGILER = tek("Sosyal Bilgiler", 10, ["sosyal bilgiler", "sosyal"]);
 
 export const FORMATLAR: SinavFormati[] = [
@@ -101,9 +144,10 @@ export const FORMATLAR: SinavFormati[] = [
     "LGS (8. Sınıf)",
     tek("T.C. İnkılap Tarihi ve Atatürkçülük", 10, ["inkilap tarihi", "inkilap", "ataturkculuk", "tc inkilap"])
   ),
-  tytTipi("9", "9. Sınıf"),
-  tytTipi("10", "10. Sınıf"),
-  tytTipi("11", "11. Sınıf"),
+  lise("9", "9. Sınıf"),
+  lise("10", "10. Sınıf"),
+  lise("11", "11. Sınıf"),
+  lise("12", "12. Sınıf"),
   tytTipi("TYT", "TYT"),
   {
     id: "AYT",

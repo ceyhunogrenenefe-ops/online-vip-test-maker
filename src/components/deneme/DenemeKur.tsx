@@ -13,7 +13,8 @@ const anahtar = (test: string, ders: string) => `${test}|${ders}`;
 
 function varsayilanSinavAdi(formatId: string) {
   if (formatId === "LGS") return "Liselere Geçiş Sistemi";
-  if (["TYT", "AYT", "9", "10", "11"].includes(formatId)) return "Yükseköğretim Kurumları Sınavı";
+  if (["TYT", "AYT"].includes(formatId)) return "Yükseköğretim Kurumları Sınavı";
+  if (["9", "10", "11", "12"].includes(formatId)) return "Lise Deneme Sınavı";
   return "Ortaokul Deneme Sınavı";
 }
 

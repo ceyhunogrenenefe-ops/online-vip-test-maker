@@ -257,3 +257,39 @@ test("uzun boşluktan sonraki altlık atılır", () => {
   assert.equal(boslukSonrasiniAt(220, dolu, 60), 50);
   assert.equal(boslukSonrasiniAt(220, (y) => y < 100 || (y > 130 && y < 150), 60), 150, "kısa iç boşluk korunur");
 });
+
+test("9–12. sınıf: her ders ayrı test, başlıklar tanınır", () => {
+  for (const id of ["9", "10", "11", "12"]) {
+    const f = formatBul(id);
+    assert.equal(f.id, id);
+    const adlar = tumTestler(f).map((t) => t.ad);
+    assert.deepEqual(adlar, [
+      "Türkçe",
+      "Türk Dili ve Edebiyatı",
+      "Tarih",
+      "Coğrafya",
+      "Felsefe",
+      "Matematik",
+      "Geometri",
+      "Fizik",
+      "Kimya",
+      "Biyoloji",
+    ]);
+  }
+  const L = tumTestler(formatBul("11"));
+  const ad = (m: string) => {
+    const i = baslikTesti(m, L);
+    return i == null ? null : L[i].ad;
+  };
+  assert.equal(ad("TÜRKÇE TESTİ"), "Türkçe");
+  assert.equal(ad("TÜRK DİLİ VE EDEBİYATI"), "Türk Dili ve Edebiyatı");
+  assert.equal(ad("GEOMETRİ"), "Geometri");
+  assert.equal(ad("MATEMATİK"), "Matematik");
+  assert.equal(ad("FİZİK"), "Fizik");
+  assert.equal(ad("KİMYA"), "Kimya");
+  assert.equal(ad("BİYOLOJİ"), "Biyoloji");
+  assert.equal(ad("TARİH"), "Tarih");
+  assert.equal(ad("T.C. İNKILAP TARİHİ VE ATATÜRKÇÜLÜK"), "Tarih");
+  assert.equal(ad("COĞRAFYA"), "Coğrafya");
+  assert.equal(ad("FELSEFE"), "Felsefe");
+});
